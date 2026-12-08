@@ -106,6 +106,9 @@
       display:none; position:absolute; left:20px; right:20px; top:calc(100% + 8px);
       background:var(--surface); border:1px solid var(--line); border-radius:var(--r-card);
       box-shadow:var(--shadow); padding:12px; flex-direction:column; gap:4px;
+      color-scheme:light;
+      --surface:#ffffff; --ink:#2c2226; --line:rgba(44,34,38,.12);
+      --rose:#9c3553; --shadow:0 8px 28px rgba(44,34,38,.16);
     }
     nav.main.open{display:flex}
     nav.main a{padding:10px 16px}
@@ -142,7 +145,7 @@
   .trust-points i{width:5px; height:5px; border-radius:50%; background:var(--gold); display:inline-block}
   @media (max-width:640px){
     .hero-inner{padding-top:32px; padding-bottom:32px; min-height:0; align-items:flex-end}
-    .hero-panel{padding:24px; max-width:100%}
+    .hero-panel{padding:24px; max-width:100%; background:var(--surface)}
     .hero h1{font-size:2.3rem; margin:16px 0 8px}
     .hero p.lede{font-size:1rem}
     .hero-actions{margin-top:20px}
@@ -238,7 +241,7 @@
   }
   .slider{overflow:hidden; border-radius:var(--r-card)}
   .up-track{display:flex; gap:24px; width:max-content; animation:slide 22s linear infinite}
-  .slider:hover .up-track{animation-play-state:paused}
+  .slider:hover .up-track, .slider:focus-within .up-track{animation-play-state:paused}
   @keyframes slide{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 12px))}}
   .up-card{
     width:320px; flex:none; background:var(--surface); border:1px solid var(--line);
@@ -342,13 +345,15 @@
   .drawer-head h2{font-size:1.6rem}
   .icon-btn{background:transparent; border:1px solid var(--line); border-radius:var(--r-btn); color:var(--ink); width:40px; height:40px; font-size:1.1rem; line-height:1}
   .drawer-body{flex:1; overflow-y:auto; padding:20px 24px; display:grid; gap:16px; align-content:start}
-  .bag-item{display:grid; grid-template-columns:64px 1fr auto; gap:12px; align-items:center}
+  .bag-item{display:grid; grid-template-columns:64px minmax(0,1fr) auto; gap:12px; align-items:start}
   .bag-item img{width:64px; height:64px; object-fit:cover; border-radius:8px}
   .bag-item .nm{font-weight:500}
   .bag-item .sh{color:var(--ink-2); font-size:.88rem}
-  .qty{display:inline-flex; align-items:center; gap:4px; flex-wrap:nowrap; margin-top:4px}
+  .bag-item .price{padding-top:2px; white-space:nowrap}
+  .qty{display:flex; align-items:center; gap:4px; flex-wrap:nowrap; margin-top:6px}
   .qty button{width:32px; height:32px; min-height:32px; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:8px; font-size:1rem; flex:none}
-  .remove-link{background:none; border:none; color:var(--rose); font-size:.88rem; padding:4px 0 4px 6px; min-height:2rem; white-space:nowrap}
+  .qty .n{min-width:18px; text-align:center}
+  .remove-link{display:inline-flex; align-items:center; background:none; border:none; color:var(--rose); font-size:.88rem; padding:4px 0; min-height:2rem; margin-top:2px}
   .drawer-foot{border-top:1px solid var(--line); padding:20px 24px; display:grid; gap:12px}
   .promo-row{display:flex; gap:8px}
   .promo-row input{flex:1; min-width:0; background:var(--bg); border:1px solid var(--line); border-radius:var(--r-btn); padding:8px 12px}
@@ -374,6 +379,16 @@
   .code-chip{
     display:inline-block; margin-top:16px; border:1px dashed var(--rose); color:var(--rose);
     border-radius:var(--r-btn); padding:8px 16px; font-weight:600; letter-spacing:.06em;
+  }
+
+  /* Overlays always use the site's light palette, whatever the device theme */
+  .drawer, .modal-card{
+    color-scheme:light;
+    --surface:#ffffff; --surface-2:#f4ece5; --bg:#faf6f2;
+    --ink:#2c2226; --ink-2:#6f5f66; --ink-3:#9a8a90;
+    --line:rgba(44,34,38,.12);
+    --rose:#9c3553; --rose-deep:#7e2a43; --rose-soft:#f7e3e9;
+    --shadow:0 8px 28px rgba(44,34,38,.16);
   }
 
   /* ---------- Checkout / thank you ---------- */
@@ -954,6 +969,7 @@ document.addEventListener("click", function(e){
   var d = e.target.closest(".shade-dot");
   if(!d) return;
   var pid = d.getAttribute("data-shade-for");
+  if(!pid) return; // decorative dot (e.g. in the Shade Finder result) — not a picker
   selectedShade[pid] = d.getAttribute("data-shade");
   document.querySelectorAll('.shade-dot[data-shade-for="'+pid+'"]').forEach(function(b){
     b.setAttribute("aria-pressed", b.getAttribute("data-shade")===selectedShade[pid] ? "true" : "false");
@@ -1062,8 +1078,8 @@ function renderBag(){
     box.innerHTML = cart.map(function(i, idx){
       return '<div class="bag-item"><img src="'+itemImg(i.id)+'" alt="" />'
         + '<div><div class="nm">'+itemName(i.id)+'</div><div class="sh">'+(i.shade==="—" ? "Complete set" : "Shade: "+i.shade)+'</div>'
-        + '<div class="qty"><button data-qty="'+idx+':-1" aria-label="Decrease quantity">−</button><span>'+i.qty+'</span><button data-qty="'+idx+':1" aria-label="Increase quantity">+</button>'
-        + ' <button class="remove-link" data-remove="'+idx+'">Remove</button></div></div>'
+        + '<div class="qty"><button data-qty="'+idx+':-1" aria-label="Decrease quantity">−</button><span class="n">'+i.qty+'</span><button data-qty="'+idx+':1" aria-label="Increase quantity">+</button></div>'
+        + '<button class="remove-link" data-remove="'+idx+'">Remove</button></div>'
         + '<div class="price" style="font-size:1rem">'+money(itemPrice(i.id)*i.qty)+'</div></div>';
     }).join("");
   }
@@ -1142,10 +1158,10 @@ function confetti(){
   c.width = window.innerWidth; c.height = window.innerHeight; c.hidden = false;
   var colors = ["#9c3553","#e5638c","#b98a4a","#f2dbc2","#c2485f"];
   var parts = [];
-  for(var i=0;i<90;i++){
-    parts.push({ x: Math.random()*c.width, y: -20 - Math.random()*c.height*0.4,
-      w: 6+Math.random()*6, h: 8+Math.random()*8, vy: 2+Math.random()*3,
-      vx: -1+Math.random()*2, rot: Math.random()*Math.PI, vr: -0.1+Math.random()*0.2,
+  for(var i=0;i<150;i++){
+    parts.push({ x: Math.random()*c.width, y: Math.random()*c.height*0.5 - 40,
+      w: 7+Math.random()*7, h: 9+Math.random()*9, vy: 2.5+Math.random()*3.5,
+      vx: -1+Math.random()*2, rot: Math.random()*Math.PI, vr: -0.12+Math.random()*0.24,
       color: colors[i % colors.length] });
   }
   var start = Date.now();
@@ -1156,7 +1172,7 @@ function confetti(){
       ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
       ctx.fillStyle = p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
     });
-    if(Date.now()-start < 2600) requestAnimationFrame(frame);
+    if(Date.now()-start < 3400) requestAnimationFrame(frame);
     else { ctx.clearRect(0,0,c.width,c.height); c.hidden = true; }
   })();
 }
@@ -1189,7 +1205,8 @@ $("#launchForm").addEventListener("submit", function(e){
   setTimeout(closeLaunch, 1200);
 });
 if(!lsGet("rp_popup_seen", false)){
-  setTimeout(function(){ $("#launchModal").classList.add("show"); }, 900);
+  /* Delayed so the hero is fully read first — the popup must never cover it on arrival */
+  setTimeout(function(){ $("#launchModal").classList.add("show"); }, 6000);
 }
 
 /* ================= Dashboard ================= */
@@ -1203,19 +1220,23 @@ function sha256(str){
   return Promise.resolve("fnv"+h.toString(16));
 }
 var pwHash = lsGet("rp_pw_hash", null);
-if(!pwHash){ sha256("1234").then(function(h){ pwHash = h; lsSet("rp_pw_hash", h); }); }
+var pwReady;
+if(pwHash){ pwReady = Promise.resolve(pwHash); }
+else { pwReady = sha256("1234").then(function(h){ pwHash = h; lsSet("rp_pw_hash", h); return h; }); }
 
 $("#loginForm").addEventListener("submit", function(e){
   e.preventDefault();
   var entered = $("#pwInput").value;
-  sha256(entered).then(function(h){
-    if(pwHash && h === pwHash){
-      $("#loginMsg").textContent = "";
-      $("#dashLogin").hidden = true; $("#dashMain").hidden = false;
-      renderDashboard();
-    } else {
-      $("#loginMsg").textContent = "That password is not right. Please try again.";
-    }
+  pwReady.then(function(expected){
+    sha256(entered).then(function(h){
+      if(h === expected){
+        $("#loginMsg").textContent = "";
+        $("#dashLogin").hidden = true; $("#dashMain").hidden = false;
+        renderDashboard();
+      } else {
+        $("#loginMsg").textContent = "That password is not right. Please try again.";
+      }
+    });
   });
 });
 $("#signOutBtn").addEventListener("click", function(){
@@ -1226,12 +1247,14 @@ $("#pwForm").addEventListener("submit", function(e){
   var cur = $("#pwCurrent").value, nw = $("#pwNew").value;
   var msg = $("#pwMsg");
   if(nw.length < 4){ msg.className = "form-msg err"; msg.textContent = "New password needs at least 4 characters."; return; }
-  sha256(cur).then(function(h){
-    if(h !== pwHash){ msg.className = "form-msg err"; msg.textContent = "Current password is not right."; return; }
-    sha256(nw).then(function(h2){
-      pwHash = h2; lsSet("rp_pw_hash", h2);
-      msg.className = "form-msg ok"; msg.textContent = "Password updated. Use it next time you sign in.";
-      $("#pwForm").reset();
+  pwReady.then(function(expected){
+    sha256(cur).then(function(h){
+      if(h !== expected){ msg.className = "form-msg err"; msg.textContent = "Current password is not right."; return; }
+      sha256(nw).then(function(h2){
+        pwHash = h2; pwReady = Promise.resolve(h2); lsSet("rp_pw_hash", h2);
+        msg.className = "form-msg ok"; msg.textContent = "Password updated. Use it next time you sign in.";
+        $("#pwForm").reset();
+      });
     });
   });
 });
