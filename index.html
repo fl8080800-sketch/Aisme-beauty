@@ -699,6 +699,71 @@
       .signup-row .s-meta { color: var(--muted); font-size: 14px; }
       .dash-note { font-size: 14px; color: var(--muted); margin-top: 20px; }
 
+      /* Dashboard date filter — Day / Month / Year, brand-styled */
+      .dash-filter {
+        margin-top: 24px; border: 1px solid var(--line); border-radius: 16px;
+        background: var(--surface); padding: 20px;
+      }
+      .dash-filter-top { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: flex-start; justify-content: space-between; }
+      .dash-filter-eyebrow { font-size: 12.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent-text); }
+      .dash-filter-title { font-family: "Marcellus", Georgia, serif; font-size: 26px; line-height: 1.2; margin-top: 4px; }
+      .dash-filter-sub { font-size: 14.5px; color: var(--ink-2); margin-top: 3px; }
+      .dash-filter-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .dash-pill {
+        border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+        border-radius: 999px; padding: 8px 18px; font-size: 14.5px; font-weight: 500;
+        cursor: pointer; min-height: 42px;
+        transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      }
+      .dash-pill:hover { border-color: var(--accent); color: var(--accent-text); }
+      .dash-pill[aria-pressed="true"] { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-text); }
+      .dash-date-row { display: flex; align-items: flex-end; gap: 10px; margin-top: 18px; }
+      .date-nav {
+        flex: none; width: 46px; height: 46px; border-radius: 50%;
+        border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+        display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+      }
+      .date-nav svg { width: 19px; height: 19px; }
+      .date-nav:hover:not([disabled]) { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-text); }
+      .date-nav[disabled] { opacity: 0.38; cursor: not-allowed; }
+      .date-selects { flex: 1 1 auto; display: grid; grid-template-columns: 0.72fr 1.35fr 0.95fr; gap: 10px; min-width: 0; }
+      .date-field { display: block; min-width: 0; }
+      .date-field > span:first-child {
+        display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.1em;
+        text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px; text-align: center;
+      }
+      .date-select { position: relative; display: block; }
+      .date-select select {
+        appearance: none; -webkit-appearance: none; width: 100%;
+        background: var(--bg); color: var(--ink);
+        border: 1.5px solid var(--line); border-radius: 999px;
+        padding: 10px 34px 10px 14px; min-height: 46px;
+        font-size: 15.5px; font-weight: 500; text-align: center; cursor: pointer;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .date-select select:hover { border-color: var(--accent); }
+      .date-select select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .date-select .chev {
+        position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+        width: 13px; height: 13px; color: var(--accent-text); pointer-events: none;
+      }
+      .dash-filter.is-all .date-selects, .dash-filter.is-all .date-nav { opacity: 0.45; }
+      .dash-filter.is-all .date-select select, .dash-filter.is-all .date-nav { pointer-events: none; }
+      @media (max-width: 560px) {
+        .dash-filter { padding: 16px 14px; }
+        .dash-filter-title { font-size: 23px; }
+        /* Selects get a full row so Day / Month / Year are never squeezed;
+           the prev/next arrows drop to their own row beneath, at each end */
+        .dash-date-row { flex-wrap: wrap; gap: 10px 8px; }
+        .date-selects { flex: 1 1 100%; order: -1; gap: 7px; grid-template-columns: 0.62fr 1.4fr 0.92fr; }
+        .date-nav { width: 42px; height: 42px; }
+        .dash-date-row .date-nav:last-child { margin-left: auto; }
+        .date-select select { padding: 9px 24px 9px 10px; font-size: 14.5px; min-height: 42px; }
+        .date-select .chev { right: 9px; width: 11px; height: 11px; }
+        .date-field > span:first-child { font-size: 11px; }
+      }
+
       /* Owner password gate */
       .owner-gate { max-width: 440px; margin: 12px auto 8px; }
       .owner-gate .gate-intro { color: var(--ink-2); font-size: 16px; line-height: 1.55; }
@@ -867,7 +932,7 @@
           <a href="#shop">Shop</a>
           <a href="#upcoming">Coming soon</a>
           <a href="#shades">Find your shade</a>
-          <a href="#ingredients">Ingredients</a>
+          <a href="#ingredients" data-open-ingredients>Ingredients</a>
           <a href="#routine">The routine</a>
           <a href="#story" data-open-story>Our story</a>
           <button class="nav-link" type="button" data-open-owner>Owner</button>
@@ -886,7 +951,7 @@
         <a href="#shop">Shop</a>
         <a href="#upcoming">Coming soon</a>
         <a href="#shades">Find your shade</a>
-        <a href="#ingredients">Ingredients</a>
+        <a href="#ingredients" data-open-ingredients>Ingredients</a>
         <a href="#routine">The routine</a>
         <a href="#story" data-open-story>Our story</a>
         <a href="#reviews">Reviews</a>
@@ -1239,37 +1304,6 @@
         </div>
       </section>
 
-      <!-- Ingredients -->
-      <section class="ingredients" id="ingredients">
-        <div class="wrap">
-          <div class="sec-head">
-            <h2>What's inside, in plain words</h2>
-            <p>Ingredient lists read like chemistry exams. Ours explain what each ingredient is doing on your skin — and what we deliberately leave out.</p>
-          </div>
-          <div class="ing-grid">
-            <div>
-              <div class="ing-list">
-                <div class="ing-row"><span class="name">Niacinamide 2%</span><span class="what">A form of vitamin B3. Helps skin tone look more even and keeps the barrier calm under makeup.</span></div>
-                <div class="ing-row"><span class="name">Squalane</span><span class="what">A light oil our own skin makes. Stops foundation and concealer from drying down flat or chalky.</span></div>
-                <div class="ing-row"><span class="name">Hyaluronic acid</span><span class="what">Holds water on the skin's surface, so makeup glides on and doesn't cling to dry patches.</span></div>
-                <div class="ing-row"><span class="name">Rosehip oil</span><span class="what">In the lip oil and lipstick — nourishes dry lips and gives colour a smoother laydown.</span></div>
-                <div class="ing-row"><span class="name">Vitamin E</span><span class="what">An antioxidant used across the range to support the skin barrier and keep formulas stable.</span></div>
-              </div>
-            </div>
-            <div class="ing-side">
-              <h3>What we leave out</h3>
-              <p>Short list, kept on purpose. If an ingredient doesn't help the product work or the skin wearing it, it doesn't go in.</p>
-              <ul class="leave-out">
-                <li>No added fragrance or essential oils — the most common cause of makeup irritation</li>
-                <li>No drying alcohols in face products</li>
-                <li>No talc in the Cloud Blush</li>
-                <li>No parabens, and no animal-derived ingredients anywhere in the range</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- Reviews -->
       <section class="reviews" id="reviews">
         <div class="wrap">
@@ -1376,7 +1410,7 @@
           <div class="foot-col">
             <h3>Discover</h3>
             <a href="#upcoming">Coming soon</a>
-            <a href="#ingredients">Ingredients, in plain words</a>
+            <a href="#ingredients" data-open-ingredients>Ingredients, in plain words</a>
             <a href="#routine">The routine</a>
             <a href="#story" data-open-story>Our story</a>
             <a href="#reviews">Reviews</a>
@@ -1439,6 +1473,50 @@
         </div>
         <div class="story-bottom">
           <button class="story-back" type="button" data-close-story>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            Back to store
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ingredients — separate page view, opened from the header and footer -->
+    <div class="story-page" id="ingredientsPage" role="dialog" aria-modal="true" aria-labelledby="ingredientsTitle" aria-hidden="true">
+      <div class="story-top">
+        <div class="wrap story-top-in">
+          <button class="story-back" type="button" data-close-ingredients>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            Back to store
+          </button>
+          <a class="wordmark" href="#top" data-close-ingredients>AISME<span class="wm-dot" aria-hidden="true">.</span></a>
+        </div>
+      </div>
+      <div class="wrap story-main">
+        <h2 class="story-title" id="ingredientsTitle">What's inside, in plain words</h2>
+        <p class="story-lede">Ingredient lists read like chemistry exams. Ours explain what each ingredient is doing on your skin — and what we deliberately leave out.</p>
+        <div class="ing-grid">
+          <div>
+            <div class="ing-list">
+              <div class="ing-row"><span class="name">Niacinamide 2%</span><span class="what">A form of vitamin B3. Helps skin tone look more even and keeps the barrier calm under makeup.</span></div>
+              <div class="ing-row"><span class="name">Squalane</span><span class="what">A light oil our own skin makes. Stops foundation and concealer from drying down flat or chalky.</span></div>
+              <div class="ing-row"><span class="name">Hyaluronic acid</span><span class="what">Holds water on the skin's surface, so makeup glides on and doesn't cling to dry patches.</span></div>
+              <div class="ing-row"><span class="name">Rosehip oil</span><span class="what">In the lip oil and lipstick — nourishes dry lips and gives colour a smoother laydown.</span></div>
+              <div class="ing-row"><span class="name">Vitamin E</span><span class="what">An antioxidant used across the range to support the skin barrier and keep formulas stable.</span></div>
+            </div>
+          </div>
+          <div class="ing-side">
+            <h3>What we leave out</h3>
+            <p>Short list, kept on purpose. If an ingredient doesn't help the product work or the skin wearing it, it doesn't go in.</p>
+            <ul class="leave-out">
+              <li>No added fragrance or essential oils — the most common cause of makeup irritation</li>
+              <li>No drying alcohols in face products</li>
+              <li>No talc in the Cloud Blush</li>
+              <li>No parabens, and no animal-derived ingredients anywhere in the range</li>
+            </ul>
+          </div>
+        </div>
+        <div class="story-bottom">
+          <button class="story-back" type="button" data-close-ingredients>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
             Back to store
           </button>
@@ -1627,6 +1705,51 @@
         </div>
 
         <div id="ownerDash" hidden>
+        <div class="dash-filter" id="dashFilter">
+          <div class="dash-filter-top">
+            <div>
+              <span class="dash-filter-eyebrow">Sales by day</span>
+              <div class="dash-filter-title" id="dashFilterTitle">Today</div>
+              <p class="dash-filter-sub" id="dashFilterSub">Showing today's orders and emails</p>
+            </div>
+            <div class="dash-filter-actions">
+              <button class="dash-pill" type="button" id="dashTodayBtn" aria-pressed="true">Today</button>
+              <button class="dash-pill" type="button" id="dashAllBtn" aria-pressed="false">All time</button>
+            </div>
+          </div>
+          <div class="dash-date-row">
+            <button class="date-nav" type="button" id="dashPrevDay" aria-label="Previous day">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <div class="date-selects">
+              <label class="date-field">
+                <span id="dashDayLbl">Day</span>
+                <span class="date-select">
+                  <select id="dashDay" aria-labelledby="dashDayLbl"></select>
+                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+                </span>
+              </label>
+              <label class="date-field">
+                <span id="dashMonthLbl">Month</span>
+                <span class="date-select">
+                  <select id="dashMonth" aria-labelledby="dashMonthLbl"></select>
+                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+                </span>
+              </label>
+              <label class="date-field">
+                <span id="dashYearLbl">Year</span>
+                <span class="date-select">
+                  <select id="dashYear" aria-labelledby="dashYearLbl"></select>
+                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+                </span>
+              </label>
+            </div>
+            <button class="date-nav" type="button" id="dashNextDay" aria-label="Next day">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
         <div class="dash-stats">
           <div class="stat"><div class="s-label">Orders</div><div class="s-value" id="statOrders">0</div></div>
           <div class="stat"><div class="s-label">Revenue</div><div class="s-value" id="statRevenue">$0</div></div>
@@ -1635,12 +1758,12 @@
         </div>
 
         <div class="dash-sec">
-          <h3>Orders</h3>
+          <h3>Orders <span style="font-family:'Jost',sans-serif; font-size:14px; color:var(--muted);" id="ordersDayNote"></span></h3>
           <div id="ordersList"></div>
         </div>
 
         <div class="dash-sec">
-          <h3>Launch-list emails</h3>
+          <h3>Launch-list emails <span style="font-family:'Jost',sans-serif; font-size:14px; color:var(--muted);" id="signupsDayNote"></span></h3>
           <div id="signupsList"></div>
         </div>
 
@@ -1834,9 +1957,34 @@
 
         /* ---------- cart ---------- */
         var cart = []; // {key, productId, name, shade, price, qty}
-        var orders = []; // placed orders (this visit)
-        var signups = []; // launch-list signups (this visit)
+        var orders = []; // placed orders — persisted so past days stay viewable
+        var signups = []; // launch-list signups — persisted the same way
         var orderSeq = 1041;
+
+        /* ---------- persisted orders & signups (per browser, for the demo dashboard) ---------- */
+        var ORDERS_KEY = 'aisme_orders_v1';
+        var SIGNUPS_KEY = 'aisme_signups_v1';
+        var ORDER_SEQ_KEY = 'aisme_order_seq_v1';
+        function loadPersisted() {
+          try {
+            var o = JSON.parse(localStorage.getItem(ORDERS_KEY) || 'null');
+            if (Array.isArray(o)) orders = o.filter(function (x) { return x && x.id && Array.isArray(x.items); });
+            var s = JSON.parse(localStorage.getItem(SIGNUPS_KEY) || 'null');
+            if (Array.isArray(s)) signups = s.filter(function (x) { return x && x.email; });
+            var seq = parseInt(localStorage.getItem(ORDER_SEQ_KEY) || '', 10);
+            if (!isNaN(seq) && seq >= orderSeq) orderSeq = seq;
+          } catch (err) { /* storage unavailable — dashboard works for this visit only */ }
+        }
+        function saveOrders() {
+          try {
+            localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+            localStorage.setItem(ORDER_SEQ_KEY, String(orderSeq));
+          } catch (err) { /* ignore — in-memory fallback */ }
+        }
+        function saveSignups() {
+          try { localStorage.setItem(SIGNUPS_KEY, JSON.stringify(signups)); } catch (err) { /* ignore */ }
+        }
+        loadPersisted();
 
         var drawer = document.getElementById('cartDrawer');
         var scrim = document.getElementById('scrim');
@@ -2116,6 +2264,7 @@
           orderSeq += 1;
           var order = {
             id: 'AIS-' + orderSeq,
+            ts: Date.now(),
             time: nowLabel(),
             name: name.value.trim(),
             email: email.value.trim(),
@@ -2128,6 +2277,7 @@
             status: 'New'
           };
           orders.unshift(order);
+          saveOrders();
           renderDashboard();
           document.getElementById('successOrderNo').textContent = order.id;
           document.getElementById('successEmail').textContent = order.email;
@@ -2373,24 +2523,152 @@
           });
         }
 
+        /* ---------- dashboard date filter ---------- */
+        var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        var dashMode = 'date'; // 'date' | 'all'
+        var dashDate = new Date(); dashDate.setHours(0, 0, 0, 0);
+        var dashDaySel = document.getElementById('dashDay');
+        var dashMonthSel = document.getElementById('dashMonth');
+        var dashYearSel = document.getElementById('dashYear');
+
+        function pad2(n) { return (n < 10 ? '0' : '') + n; }
+        function dayKeyOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+        function dayKeyOfTs(ts) {
+          if (!ts || isNaN(ts)) return null;
+          return dayKeyOf(new Date(ts));
+        }
+        function todayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+        function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+        function fullDayLabel(d) {
+          return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        function dashDayLabel() {
+          if (dashMode === 'all') return 'All time';
+          var key = dayKeyOf(dashDate);
+          if (key === dayKeyOf(todayStart())) return 'Today';
+          var y = todayStart(); y.setDate(y.getDate() - 1);
+          if (key === dayKeyOf(y)) return 'Yesterday';
+          return fullDayLabel(dashDate);
+        }
+        function buildDashSelects() {
+          if (!dashDaySel || !dashMonthSel || !dashYearSel) return;
+          if (!dashMonthSel.options.length) {
+            MONTH_NAMES.forEach(function (name, i) {
+              var opt = document.createElement('option');
+              opt.value = i; opt.textContent = name;
+              dashMonthSel.appendChild(opt);
+            });
+          }
+          if (!dashYearSel.options.length) {
+            var thisYear = new Date().getFullYear();
+            for (var y = thisYear - 3; y <= thisYear; y++) {
+              var yOpt = document.createElement('option');
+              yOpt.value = y; yOpt.textContent = y;
+              dashYearSel.appendChild(yOpt);
+            }
+          }
+          var needYear = String(dashDate.getFullYear());
+          var hasYear = false;
+          for (var yi = 0; yi < dashYearSel.options.length; yi++) {
+            if (dashYearSel.options[yi].value === needYear) hasYear = true;
+          }
+          if (!hasYear) {
+            var extraOpt = document.createElement('option');
+            extraOpt.value = needYear; extraOpt.textContent = needYear;
+            dashYearSel.insertBefore(extraOpt, dashYearSel.firstChild);
+          }
+          var dim = daysInMonth(dashDate.getFullYear(), dashDate.getMonth());
+          var dayVal = Math.min(dashDate.getDate(), dim);
+          dashDaySel.innerHTML = '';
+          for (var d = 1; d <= dim; d++) {
+            var dOpt = document.createElement('option');
+            dOpt.value = d; dOpt.textContent = d;
+            dashDaySel.appendChild(dOpt);
+          }
+          dashDaySel.value = dayVal;
+          dashMonthSel.value = dashDate.getMonth();
+          dashYearSel.value = dashDate.getFullYear();
+        }
+        function syncDashFilterUI() {
+          buildDashSelects();
+          var filterEl = document.getElementById('dashFilter');
+          var titleEl = document.getElementById('dashFilterTitle');
+          var subEl = document.getElementById('dashFilterSub');
+          var allBtn = document.getElementById('dashAllBtn');
+          var todayBtn = document.getElementById('dashTodayBtn');
+          var nextBtn = document.getElementById('dashNextDay');
+          var isToday = dashMode === 'date' && dayKeyOf(dashDate) === dayKeyOf(todayStart());
+          if (filterEl) filterEl.classList.toggle('is-all', dashMode === 'all');
+          if (titleEl) titleEl.textContent = dashMode === 'all' ? 'All time' : (isToday ? 'Today — ' + fullDayLabel(dashDate) : dashDayLabel() + (dashDayLabel() === 'Yesterday' ? ' — ' + fullDayLabel(dashDate) : ''));
+          if (subEl) subEl.textContent = dashMode === 'all'
+            ? 'Showing every order and email since the store opened'
+            : 'Showing orders and emails from ' + fullDayLabel(dashDate) + ' only — pick another day to look back';
+          if (allBtn) allBtn.setAttribute('aria-pressed', dashMode === 'all' ? 'true' : 'false');
+          if (todayBtn) todayBtn.setAttribute('aria-pressed', isToday ? 'true' : 'false');
+          if (nextBtn) nextBtn.disabled = dashMode === 'all' || isToday;
+          var note = dashMode === 'all' ? '· all time' : '· ' + dashDayLabel().toLowerCase();
+          var on = document.getElementById('ordersDayNote'); if (on) on.textContent = note;
+          var sn = document.getElementById('signupsDayNote'); if (sn) sn.textContent = note;
+        }
+        function dashFiltered(list) {
+          if (dashMode === 'all') return list.slice();
+          var key = dayKeyOf(dashDate);
+          return list.filter(function (x) { return dayKeyOfTs(x.ts) === key; });
+        }
+        function setDashDate(d) {
+          var t = todayStart();
+          if (d > t) d = t;
+          dashDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          dashMode = 'date';
+          renderDashboard();
+        }
+        if (dashDaySel && dashMonthSel && dashYearSel) {
+          [dashDaySel, dashMonthSel, dashYearSel].forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              var y = parseInt(dashYearSel.value, 10);
+              var m = parseInt(dashMonthSel.value, 10);
+              var d = Math.min(parseInt(dashDaySel.value, 10), daysInMonth(y, m));
+              setDashDate(new Date(y, m, d));
+            });
+          });
+          document.getElementById('dashPrevDay').addEventListener('click', function () {
+            var d = new Date(dashDate); d.setDate(d.getDate() - 1); setDashDate(d);
+          });
+          document.getElementById('dashNextDay').addEventListener('click', function () {
+            var d = new Date(dashDate); d.setDate(d.getDate() + 1); setDashDate(d);
+          });
+          document.getElementById('dashAllBtn').addEventListener('click', function () {
+            dashMode = 'all'; renderDashboard();
+          });
+          document.getElementById('dashTodayBtn').addEventListener('click', function () {
+            setDashDate(todayStart());
+          });
+        }
+
         function renderDashboard() {
-          var revenue = orders.reduce(function (a, o) { return a + o.total; }, 0);
-          var itemsSold = orders.reduce(function (a, o) {
+          syncDashFilterUI();
+          var viewOrders = dashFiltered(orders);
+          var viewSignups = dashFiltered(signups);
+          var revenue = viewOrders.reduce(function (a, o) { return a + o.total; }, 0);
+          var itemsSold = viewOrders.reduce(function (a, o) {
             return a + o.items.reduce(function (x, i) { return x + i.qty; }, 0);
           }, 0);
-          document.getElementById('statOrders').textContent = orders.length;
+          document.getElementById('statOrders').textContent = viewOrders.length;
           document.getElementById('statRevenue').textContent = money(revenue);
           document.getElementById('statItems').textContent = itemsSold;
-          document.getElementById('statSignups').textContent = signups.length;
+          document.getElementById('statSignups').textContent = viewSignups.length;
 
           var ol = document.getElementById('ordersList');
-          if (orders.length === 0) {
-            ol.innerHTML = '<div class="dash-empty">No orders yet. Orders placed through checkout on this page will appear here, newest first.</div>';
+          if (viewOrders.length === 0) {
+            ol.innerHTML = '<div class="dash-empty">' + (dashMode === 'all'
+              ? 'No orders yet. Orders placed through checkout on this page will appear here, newest first.'
+              : 'No orders on ' + fullDayLabel(dashDate) + '. Pick another day above, or choose All time to see every order.') + '</div>';
           } else {
             var html = '';
-            orders.forEach(function (o) {
+            viewOrders.forEach(function (o) {
+              var oWhen = o.ts ? new Date(o.ts).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : o.time;
               html += '<div class="order-card">'
-                + '<div class="order-top"><span class="o-id">' + esc(o.id) + '</span><span class="status-tag">' + esc(o.status) + '</span><span class="o-time">' + esc(o.time) + '</span></div>'
+                + '<div class="order-top"><span class="o-id">' + esc(o.id) + '</span><span class="status-tag">' + esc(o.status) + '</span><span class="o-time">' + esc(oWhen) + '</span></div>'
                 + '<p class="order-cust">' + esc(o.name) + ' · ' + esc(o.email) + '<br />' + esc(o.address) + '</p>'
                 + '<div class="order-items">';
               o.items.forEach(function (i) {
@@ -2409,18 +2687,22 @@
             ol.querySelectorAll('select[data-status]').forEach(function (sel) {
               sel.addEventListener('change', function () {
                 orders.forEach(function (o) { if (o.id === sel.getAttribute('data-status')) o.status = sel.value; });
+                saveOrders();
                 renderDashboard();
               });
             });
           }
 
           var sl = document.getElementById('signupsList');
-          if (signups.length === 0) {
-            sl.innerHTML = '<div class="dash-empty">No emails yet. When someone joins the launch list, their email appears here.</div>';
+          if (viewSignups.length === 0) {
+            sl.innerHTML = '<div class="dash-empty">' + (dashMode === 'all'
+              ? 'No emails yet. When someone joins the launch list, their email appears here.'
+              : 'No launch-list emails on ' + fullDayLabel(dashDate) + '. Pick another day above, or choose All time to see them all.') + '</div>';
           } else {
             var sHtml = '';
-            signups.forEach(function (s) {
-              sHtml += '<div class="signup-row"><span class="s-email">' + esc(s.email) + '</span><span class="s-meta">' + esc(s.interest) + ' · ' + esc(s.time) + '</span></div>';
+            viewSignups.forEach(function (s) {
+              var sWhen = s.ts ? new Date(s.ts).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : s.time;
+              sHtml += '<div class="signup-row"><span class="s-email">' + esc(s.email) + '</span><span class="s-meta">' + esc(s.interest) + ' · ' + esc(sWhen) + '</span></div>';
             });
             sl.innerHTML = sHtml;
           }
@@ -2457,6 +2739,7 @@
         var storyPage = document.getElementById('storyPage');
         function openStory() {
           closeCart();
+          if (typeof closeIngredients === 'function') closeIngredients();
           mobileNav.classList.remove('open');
           menuBtn.setAttribute('aria-expanded', 'false');
           menuBtn.setAttribute('aria-label', 'Open menu');
@@ -2469,7 +2752,7 @@
           if (!storyPage.classList.contains('open')) return;
           storyPage.classList.remove('open');
           storyPage.setAttribute('aria-hidden', 'true');
-          if (!ownerOverlay.classList.contains('open') && !checkoutOverlay.classList.contains('open')) {
+          if (!ownerOverlay.classList.contains('open') && !checkoutOverlay.classList.contains('open') && !ingredientsPage.classList.contains('open')) {
             document.body.classList.remove('locked');
           }
         }
@@ -2478,6 +2761,34 @@
         });
         document.querySelectorAll('[data-close-story]').forEach(function (b) {
           b.addEventListener('click', function () { closeStory(); });
+        });
+
+        /* ---------- ingredients page view ---------- */
+        var ingredientsPage = document.getElementById('ingredientsPage');
+        function openIngredients() {
+          closeCart();
+          closeStory();
+          mobileNav.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.setAttribute('aria-label', 'Open menu');
+          ingredientsPage.classList.add('open');
+          ingredientsPage.setAttribute('aria-hidden', 'false');
+          document.body.classList.add('locked');
+          ingredientsPage.scrollTop = 0;
+        }
+        function closeIngredients() {
+          if (!ingredientsPage.classList.contains('open')) return;
+          ingredientsPage.classList.remove('open');
+          ingredientsPage.setAttribute('aria-hidden', 'true');
+          if (!ownerOverlay.classList.contains('open') && !checkoutOverlay.classList.contains('open') && !storyPage.classList.contains('open')) {
+            document.body.classList.remove('locked');
+          }
+        }
+        document.querySelectorAll('[data-open-ingredients]').forEach(function (b) {
+          b.addEventListener('click', function (e) { e.preventDefault(); openIngredients(); });
+        });
+        document.querySelectorAll('[data-close-ingredients]').forEach(function (b) {
+          b.addEventListener('click', function () { closeIngredients(); });
         });
 
         /* ---------- launch offer popup (once per visit session) ---------- */
@@ -2508,7 +2819,7 @@
         setTimeout(openLaunch, 900);
 
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') { closeCart(); closeCheckout(); closeOwner(); closeLaunch(); closeStory(); }
+          if (e.key === 'Escape') { closeCart(); closeCheckout(); closeOwner(); closeLaunch(); closeStory(); closeIngredients(); }
         });
 
         /* ---------- launch list signup ---------- */
@@ -2528,7 +2839,8 @@
           }
           var already = signups.some(function (s) { return s.email.toLowerCase() === email.toLowerCase(); });
           if (!already) {
-            signups.unshift({ email: email, interest: interestSelect.value, time: nowLabel() });
+            signups.unshift({ email: email, interest: interestSelect.value, time: nowLabel(), ts: Date.now() });
+            saveSignups();
             renderDashboard();
           }
           msg.className = 'form-msg done';
@@ -2618,7 +2930,8 @@
               return s.email.toLowerCase() === email.toLowerCase() && s.interest === interest;
             });
             if (!already) {
-              signups.unshift({ email: email, interest: interest, time: nowLabel() });
+              signups.unshift({ email: email, interest: interest, time: nowLabel(), ts: Date.now() });
+              saveSignups();
               renderDashboard();
             }
             input.value = '';
