@@ -41,7 +41,8 @@ nav.main-nav a:hover, nav.main-nav button.navlink:hover{background:var(--brand);
 .btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
 .btn-small{padding:8px 14px;font-size:14px;min-height:2.25rem}
 .bag-btn{position:relative}
-.bag-count{position:absolute;top:-6px;right:-6px;background:var(--brand);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.bag-count[hidden]{display:none}
+.bag-count{position:absolute;top:-6px;right:0;background:var(--brand);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .burger{display:none;width:40px;height:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;align-items:center;justify-content:center;padding:0;color:var(--ink)}
 .mobile-menu{display:none;border-top:1px solid var(--line)}
@@ -87,8 +88,14 @@ section.block{padding-top:56px;padding-bottom:8px}
 .upcoming-band{background:var(--surface2);border-radius:var(--radius);padding:24px;overflow:hidden}
 .badge-up{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.1em;color:var(--brand);font-weight:600}
 .badge-up .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:twinkle 1.6s ease-in-out infinite}
-.slider{display:flex;gap:16px;margin-top:16px;overflow:hidden}
-.slide{flex:0 0 260px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.slider-row{display:flex;align-items:center;gap:8px;margin-top:16px}
+.slider{display:flex;gap:16px;overflow:hidden;flex:1;min-width:0;scroll-snap-type:x mandatory}
+.slider-arrow{flex:0 0 38px;width:38px;height:38px;min-height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.slider-arrow:hover{background:var(--brand);color:#fff}
+.slider-dots{display:flex;gap:7px;justify-content:center;margin-top:14px}
+.slider-dots button{width:10px;height:10px;min-height:10px;border-radius:50%;border:1px solid var(--brand);background:transparent;padding:0}
+.slider-dots button.on{background:var(--brand)}
+.slide{flex:0 0 260px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;scroll-snap-align:start}
 .slide img{width:100%;height:140px;object-fit:cover}
 .slide .s-body{padding:14px}
 .slide h3{font-size:15px}
@@ -114,7 +121,8 @@ section.block{padding-top:56px;padding-bottom:8px}
 .join{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 .join form{display:flex;gap:8px;flex:1;min-width:260px}
 input[type="email"],input[type="text"],input[type="password"],select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink);font-size:15px}
-.join input{flex:1}
+.join input{flex:1;min-width:0}
+.join form .btn{flex-shrink:0;white-space:nowrap}
 /* Footer — same container + padding rhythm as header */
 .site-foot{margin-top:64px;border-top:1px solid var(--line)}
 .foot-in{padding-top:16px;padding-bottom:16px;display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
@@ -298,7 +306,12 @@ table.orders th,table.orders td{text-align:left;padding:10px 8px;border-bottom:1
     <div class="upcoming-band">
       <span class="badge-up"><span class="dot"></span>Upcoming</span>
       <h2 style="font-size:22px;margin-top:8px">Coming soon to the shelf</h2>
-      <div class="slider" id="upSlider"></div>
+      <div class="slider-row">
+        <button class="slider-arrow" id="upPrev" aria-label="Previous upcoming products">‹</button>
+        <div class="slider" id="upSlider"></div>
+        <button class="slider-arrow" id="upNext" aria-label="Next upcoming products">›</button>
+      </div>
+      <div class="slider-dots" id="upDots" role="group" aria-label="Upcoming product pages"></div>
     </div>
   </section>
 
@@ -561,20 +574,46 @@ PRODUCTS.slice(0,10).forEach(function(p){
   grid.appendChild(d);
 });
 
-/* Upcoming slider */
+/* Upcoming slider: steps one whole slide at a time and always rests aligned,
+   so the first slide is fully visible at load and no card is ever left half-cut. */
 var slider=document.getElementById("upSlider");
 var slidesHtml="";
-UPCOMING.concat(UPCOMING).forEach(function(u){
+UPCOMING.forEach(function(u){
   slidesHtml+='<div class="slide"><img src="'+u.img+'" alt="'+u.name+'"><div class="s-body"><h3>'+u.name+'</h3><p>'+u.note+' · '+u.eta+'</p><button class="btn btn-ghost btn-small notify-btn" style="margin-top:10px">Notify me</button></div></div>';
 });
 slider.innerHTML=slidesHtml;
-var slidePos=0;
-setInterval(function(){
+var curSlide=0,autoTimer=null;
+var dotsBox=document.getElementById("upDots");
+UPCOMING.forEach(function(u,i){
+  var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Show "+u.name);
+  b.addEventListener("click",function(){goSlide(i);restartAuto()});
+  dotsBox.appendChild(b);
+});
+function slideStep(){var s=slider.querySelector(".slide");return s?s.offsetWidth+16:276}
+function paintDots(){
+  for(var i=0;i<dotsBox.children.length;i++){dotsBox.children[i].classList.toggle("on",i===curSlide)}
+}
+function goSlide(i){
+  curSlide=((i%UPCOMING.length)+UPCOMING.length)%UPCOMING.length;
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  slider.scrollTo({left:curSlide*slideStep(),behavior:reduced?"auto":"smooth"});
+  paintDots();
+}
+function stopAuto(){if(autoTimer){clearInterval(autoTimer);autoTimer=null}}
+function startAuto(){
+  stopAuto();
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  slidePos+=0.6; var max=slider.scrollWidth/2;
-  if(slidePos>=max)slidePos=0;
-  slider.scrollLeft=slidePos;
-},30);
+  autoTimer=setInterval(function(){if(!document.hidden)goSlide(curSlide+1)},3600);
+}
+function restartAuto(){startAuto()}
+document.getElementById("upPrev").addEventListener("click",function(){goSlide(curSlide-1);restartAuto()});
+document.getElementById("upNext").addEventListener("click",function(){goSlide(curSlide+1);restartAuto()});
+slider.addEventListener("pointerdown",function(){stopAuto()});
+slider.addEventListener("mouseenter",function(){stopAuto()});
+slider.addEventListener("mouseleave",function(){startAuto()});
+slider.scrollLeft=0;
+paintDots();
+startAuto();
 document.addEventListener("click",function(e){
   if(e.target.classList&&e.target.classList.contains("notify-btn")){
     var em=promptlessEmail();
@@ -740,6 +779,7 @@ function selectedDate(){
   var y=document.getElementById("dYear").value,m=parseInt(document.getElementById("dMonth").value,10)+1,d=document.getElementById("dDay").value;
   return y+"-"+(m<10?"0"+m:m)+"-"+(d<10?"0"+d:d);
 }
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function renderDashboard(){
   var orders=load("tg_orders",[]);var subs=load("tg_subs",[]);
   var day=selectedDate();var dayOrders=orders.filter(function(o){return o.date===day});
@@ -751,10 +791,10 @@ function renderDashboard(){
   if(!dayOrders.length){list.innerHTML='<p style="color:var(--ink2);margin-top:12px">No orders on this day yet.</p>'}
   else{
     list.innerHTML='<table class="orders"><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th></tr>'+
-      dayOrders.map(function(o){return '<tr><td>'+o.id.slice(-6)+'</td><td>'+o.name+'<br><span style="color:var(--muted);font-size:13px">'+o.email+'</span></td><td>'+o.items.map(function(i){return i.name+" × "+i.qty}).join("<br>")+'</td><td>'+money(o.total)+'</td></tr>'}).join("")+'</table>';
+      dayOrders.map(function(o){return '<tr><td>'+esc(String(o.id).slice(-6))+'</td><td>'+esc(o.name)+'<br><span style="color:var(--muted);font-size:13px">'+esc(o.email)+'</span></td><td>'+o.items.map(function(i){return esc(i.name)+" × "+i.qty}).join("<br>")+'</td><td>'+money(o.total)+'</td></tr>'}).join("")+'</table>';
   }
   var sl=document.getElementById("subList");
-  sl.innerHTML=subs.length?subs.map(function(s){return '<div class="sub-line"><span>'+s+'</span></div>'}).join(""):'<p style="color:var(--ink2)">No subscribers yet.</p>';
+  sl.innerHTML=subs.length?subs.map(function(s){return '<div class="sub-line"><span>'+esc(s)+'</span></div>'}).join(""):'<p style="color:var(--ink2)">No subscribers yet.</p>';
 }
 
 /* Launch popup: once */
