@@ -178,10 +178,26 @@ input[type="email"],input[type="text"],input[type="password"],select,textarea{bo
 .stat .l{font-size:13px;color:var(--muted)}
 table.orders{width:100%;border-collapse:collapse;margin-top:16px;font-size:14.5px}
 table.orders th,table.orders td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.orders td.items-cell{min-width:180px;line-height:1.5}
+/* Mobile order cards — hidden on desktop, table hidden on mobile */
+.orders-mobile{display:none}
+.order-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.order-card + .order-card{margin-top:12px}
+.order-card-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.order-card-top .oid{font-weight:700;font-size:15px;letter-spacing:.01em}
+.order-card-top .ototal{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.order-card-customer{margin-top:8px;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
+.order-card-customer .email{display:block;color:var(--muted);font-size:13.5px;margin-top:2px;overflow-wrap:anywhere;word-break:break-word}
+.order-card-items{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.order-card-items .label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.order-item-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:5px 0;font-size:14.5px;line-height:1.45}
+.order-item-row .iname{flex:1 1 auto;min-width:0;overflow-wrap:break-word;word-break:normal}
+.order-item-row .iqty{flex:0 0 auto;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}
 .dash-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;margin-top:8px;align-items:start}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:20px}
 .panel h3{font-size:17px}
-.sub-line{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
+.sub-line{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere;word-break:break-word}
+.sub-line span{min-width:0;overflow-wrap:anywhere}
 /* Confetti */
 .confetti{position:fixed;width:9px;height:14px;z-index:90;top:-20px;border-radius:2px;pointer-events:none}
 .thank{text-align:center;padding:64px 0}
@@ -210,6 +226,11 @@ table.orders th,table.orders td{text-align:left;padding:10px 8px;border-bottom:1
   .hero{min-height:440px}
   .slide{flex-basis:calc((100% - 16px)/2)}
 }
+@media (max-width:700px){
+  .orders-desktop{display:none !important}
+  .orders-mobile{display:block;margin-top:16px}
+  .orders-panel{padding:16px}
+}
 @media (max-width:560px){
   :root{--pad:16px}
   nav.main-nav a.hide-m, nav.main-nav button.hide-m{display:none}
@@ -222,8 +243,17 @@ table.orders th,table.orders td{text-align:left;padding:10px 8px;border-bottom:1
   .card-foot{gap:6px;padding-top:12px}
   .card-foot .price{font-size:15px}
   .card-foot .btn{padding:7px 10px;font-size:13px;min-height:2rem;border-radius:8px}
-  .stats{grid-template-columns:repeat(3,1fr);gap:8px}
-  .stat .v{font-size:19px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .stat{padding:14px 16px}
+  .stat:nth-child(3){grid-column:1 / -1}
+  .stat .v{font-size:22px;line-height:1.2}
+  .stat .l{font-size:13px;line-height:1.35;margin-top:2px}
+  .dash-head{gap:10px}
+  .date-pick{flex-wrap:wrap}
+  .date-pick select{flex:0 1 auto}
+  .panel{padding:16px;margin-top:16px}
+  .dash-grid{gap:0}
+  .sub-line{font-size:14px;padding:9px 0}
   .trust{gap:12px}
   section.block{padding-top:36px}
   .upcoming-band{padding:16px}
@@ -451,7 +481,7 @@ table.orders th,table.orders td{text-align:left;padding:10px 8px;border-bottom:1
       <div class="stat"><div class="v" id="stSubs">0</div><div class="l">List subscribers, all time</div></div>
     </div>
     <div class="dash-grid">
-      <div class="panel" style="margin-top:20px">
+      <div class="panel orders-panel" style="margin-top:20px">
         <h3>Orders for the selected day</h3>
         <div id="orderList"></div>
       </div>
@@ -803,8 +833,17 @@ function renderDashboard(){
   var list=document.getElementById("orderList");
   if(!dayOrders.length){list.innerHTML='<p style="color:var(--ink2);margin-top:12px">No orders on this day yet.</p>'}
   else{
-    list.innerHTML='<table class="orders"><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th></tr>'+
-      dayOrders.map(function(o){return '<tr><td>'+esc(String(o.id).slice(-6))+'</td><td>'+esc(o.name)+'<br><span style="color:var(--muted);font-size:13px">'+esc(o.email)+'</span></td><td>'+o.items.map(function(i){return esc(i.name)+" × "+i.qty}).join("<br>")+'</td><td>'+money(o.total)+'</td></tr>'}).join("")+'</table>';
+    var desktopHtml='<div class="orders-desktop"><table class="orders"><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th></tr>'+
+      dayOrders.map(function(o){return '<tr><td>'+esc(String(o.id).slice(-6))+'</td><td>'+esc(o.name)+'<br><span style="color:var(--muted);font-size:13px">'+esc(o.email)+'</span></td><td class="items-cell">'+o.items.map(function(i){return esc(i.name)+" × "+i.qty}).join("<br>")+'</td><td style="white-space:nowrap;font-variant-numeric:tabular-nums">'+money(o.total)+'</td></tr>'}).join("")+'</table></div>';
+    var mobileHtml='<div class="orders-mobile">'+
+      dayOrders.map(function(o){
+        return '<article class="order-card"><div class="order-card-top"><span class="oid">Order '+esc(String(o.id).slice(-6))+'</span><span class="ototal">'+money(o.total)+'</span></div>'+
+        '<div class="order-card-customer"><strong>'+esc(o.name)+'</strong><span class="email">'+esc(o.email)+'</span></div>'+
+        '<div class="order-card-items"><div class="label">Items</div>'+
+        o.items.map(function(i){return '<div class="order-item-row"><span class="iname">'+esc(i.name)+'</span><span class="iqty">× '+i.qty+'</span></div>'}).join("")+
+        '</div></article>';
+      }).join("")+'</div>';
+    list.innerHTML=desktopHtml+mobileHtml;
   }
   var sl=document.getElementById("subList");
   sl.innerHTML=subs.length?subs.map(function(s){return '<div class="sub-line"><span>'+esc(s)+'</span></div>'}).join(""):'<p style="color:var(--ink2)">No subscribers yet.</p>';
