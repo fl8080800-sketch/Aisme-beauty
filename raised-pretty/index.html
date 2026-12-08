@@ -420,10 +420,23 @@
   @media (max-width:640px){ .stat{padding:14px} .stat .v{font-size:1.5rem} }
   .dash-panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-card); padding:24px; margin-bottom:24px}
   .dash-panel h3{font-size:1.4rem; margin-bottom:16px}
-  .order-row{display:grid; grid-template-columns:1fr auto; gap:4px 16px; padding:12px 0; border-top:1px solid var(--line)}
-  .order-row:first-of-type{border-top:none}
-  .order-row .meta{color:var(--ink-2); font-size:.9rem}
-  .order-row .amt{font-weight:600}
+  /* Orders are stacked cards at every width: the items list always gets the
+     full card width, so product names wrap as whole phrases — never squeezed
+     word-per-line beside the total, and no tall empty column under the amount. */
+  #orderList{display:grid; gap:12px}
+  .order-card{border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:16px 18px}
+  .order-top{display:flex; align-items:baseline; justify-content:space-between; gap:12px}
+  .order-id{font-weight:600; letter-spacing:.02em; white-space:nowrap}
+  .order-card .amt{font-weight:600; font-size:1.05rem; white-space:nowrap}
+  .order-card .meta{color:var(--ink-2); font-size:.9rem; margin-top:2px; overflow-wrap:anywhere}
+  .order-items{list-style:none; margin:12px 0 0; padding:12px 0 0; border-top:1px solid var(--line); display:grid; gap:6px}
+  .order-items li{display:flex; align-items:baseline; justify-content:space-between; gap:16px; font-size:.95rem}
+  .order-items .qty{color:var(--ink-2); white-space:nowrap; flex:none}
+  @media (max-width:640px){
+    .dash-panel{padding:18px 16px}
+    .order-card{padding:14px 16px}
+    .date-picker{flex-wrap:wrap; row-gap:8px}
+  }
   .login-box{max-width:400px; margin:48px auto 72px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-card); padding:32px}
   .login-box h1{font-size:2rem; margin-bottom:8px}
   .login-box p{color:var(--ink-2); margin-bottom:20px}
@@ -1286,8 +1299,13 @@ function renderDashboard(){
     list.innerHTML = '<p style="color:var(--ink-2)">No orders on this day. Pick another day above to look back.</p>';
   } else {
     list.innerHTML = dayOrders.slice().reverse().map(function(o){
-      var items = o.items.map(function(i){ return esc(i.name) + (i.shade && i.shade!=="—" ? " ("+esc(i.shade)+")" : "") + " × " + i.qty; }).join(", ");
-      return '<div class="order-row"><div><strong>'+esc(o.id)+'</strong> — '+items+'<div class="meta">'+esc(o.name)+(o.email ? " · "+esc(o.email) : "")+'</div></div><div class="amt">'+money(o.total)+'</div></div>';
+      var items = o.items.map(function(i){
+        var label = esc(i.name) + (i.shade && i.shade!=="—" ? " — "+esc(i.shade) : "");
+        return '<li><span>'+label+'</span><span class="qty">× '+i.qty+'</span></li>';
+      }).join("");
+      return '<div class="order-card"><div class="order-top"><span class="order-id">'+esc(o.id)+'</span><span class="amt">'+money(o.total)+'</span></div>'
+        + '<div class="meta">'+esc(o.name)+(o.email ? " · "+esc(o.email) : "")+'</div>'
+        + '<ul class="order-items">'+items+'</ul></div>';
     }).join("");
   }
   $("#subList").innerHTML = subs.length

@@ -306,15 +306,36 @@ footer.site{border-top:1px solid var(--line);margin-top:8px}
 .date-pick{display:flex;gap:6px;align-items:center}
 .date-pick select{padding:6px 8px;font-size:13.5px;min-height:36px;border-radius:8px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
-@media(max-width:640px){.stat-grid{grid-template-columns:1fr 1fr 1fr;gap:10px}}
+@media(max-width:640px){.stat-grid{grid-template-columns:1fr 1fr 1fr;gap:10px}.stat{padding:14px 12px}.stat .n{font-size:26px}.stat .l{font-size:11.5px;line-height:1.35}}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
 .stat .n{font-family:"Cormorant Garamond",serif;font-size:32px;line-height:1}
 .stat .l{font-size:12.5px;color:var(--muted);margin-top:4px}
+.dash-table-wrap{overflow-x:auto}
 .dash-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
-.dash-table th,.dash-table td{text-align:left;padding:12px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+.dash-table th,.dash-table td{text-align:left;padding:12px 14px;font-size:14px;border-bottom:1px solid var(--line);vertical-align:top}
 .dash-table th{background:var(--surface2);font-weight:500}
 .dash-table tr:last-child td{border-bottom:none}
-@media(max-width:640px){.dash-table th,.dash-table td{padding:9px 10px;font-size:12.5px}}
+.dash-table .cust-email{display:block;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.order-item{display:block;line-height:1.45;padding:1px 0}
+@media(max-width:640px){
+  .dash-table-wrap{overflow:visible}
+  .dash-table{display:block;background:transparent;border:none;border-radius:0;overflow:visible}
+  .dash-table thead{display:none}
+  .dash-table tbody{display:block}
+  .dash-table tr{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 16px 12px;margin-bottom:12px}
+  .dash-table tr:last-child{margin-bottom:0}
+  .dash-table td{display:block;border-bottom:none;padding:8px 0 4px;font-size:14px;line-height:1.5;overflow-wrap:break-word}
+  .dash-table td+td{border-top:1px solid var(--line);margin-top:4px}
+  .dash-table td::before{content:attr(data-label);display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:3px}
+  .dash-table td:not([data-label])::before{display:none}
+  .dash-table td.c-order{font-weight:600;font-size:15px;color:var(--ink)}
+  .dash-table td.c-total{font-size:17px;font-weight:600;color:var(--brand-deep)}
+  .dash-table td.c-email-cell{overflow-wrap:anywhere}
+  .dash-table td[colspan]{text-align:center;color:var(--muted);padding:14px 0}
+  .dash-table td[colspan]::before{display:none}
+  .dash-table .cust-email{font-size:13px;margin-top:2px}
+  .order-item{padding:2px 0}
+}
 .gate{max-width:400px;margin:64px auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px;text-align:center}
 .gate h2{font-size:30px;margin-bottom:8px}
 .gate p{color:var(--ink2);font-size:14.5px;margin-bottom:20px}
@@ -623,12 +644,12 @@ footer.site{border-top:1px solid var(--line);margin-top:8px}
         <div class="stat"><div class="n" id="stEmails">0</div><div class="l">List signups in total</div></div>
       </div>
       <h3 style="font-size:24px;margin-bottom:12px">Orders</h3>
-      <div style="overflow-x:auto"><table class="dash-table">
+      <div class="dash-table-wrap"><table class="dash-table">
         <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th></tr></thead>
         <tbody id="ordersBody"></tbody>
       </table></div>
       <h3 style="font-size:24px;margin-bottom:12px">Email list</h3>
-      <div style="overflow-x:auto"><table class="dash-table">
+      <div class="dash-table-wrap"><table class="dash-table">
         <thead><tr><th>Email</th><th>Source</th><th>Date</th></tr></thead>
         <tbody id="emailsBody"></tbody>
       </table></div>
@@ -948,14 +969,16 @@ function renderDash(){
   if(dayOrders.length===0){ ob.innerHTML='<tr><td colspan="4" style="color:var(--muted)">No orders on this day yet.</td></tr>'; }
   dayOrders.forEach(function(o){
     var tr=document.createElement("tr");
-    tr.innerHTML="<td>"+esc(o.id)+"</td><td>"+esc(o.name)+"<br><span style='color:var(--muted);font-size:12.5px'>"+esc(o.email)+"</span></td><td>"+esc(o.items)+"</td><td>"+money(o.total)+"</td>";
+    var itemsHtml=String(o.items||"").split(", ").filter(Boolean).map(function(it){ return "<span class='order-item'>"+esc(it)+"</span>"; }).join("");
+    if(!itemsHtml) itemsHtml="<span class='order-item'>—</span>";
+    tr.innerHTML="<td class='c-order' data-label='Order'>"+esc(o.id)+"</td><td data-label='Customer'>"+esc(o.name)+"<span class='cust-email'>"+esc(o.email)+"</span></td><td data-label='Items'>"+itemsHtml+"</td><td class='c-total' data-label='Total'>"+money(o.total)+"</td>";
     ob.appendChild(tr);
   });
   var eb=document.getElementById("emailsBody"); eb.innerHTML="";
   if(emails.length===0){ eb.innerHTML='<tr><td colspan="3" style="color:var(--muted)">No signups yet.</td></tr>'; }
   emails.slice().reverse().forEach(function(e2){
     var tr=document.createElement("tr");
-    tr.innerHTML="<td>"+esc(e2.email)+"</td><td>"+esc(e2.source)+"</td><td>"+esc(e2.date)+"</td>";
+    tr.innerHTML="<td class='c-email-cell' data-label='Email'>"+esc(e2.email)+"</td><td data-label='Source'>"+esc(e2.source)+"</td><td data-label='Date'>"+esc(e2.date)+"</td>";
     eb.appendChild(tr);
   });
 }
