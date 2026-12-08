@@ -628,8 +628,14 @@
       .overlay.open { display: flex; }
       .panel {
         background: var(--bg); border-radius: 16px; width: 100%; max-width: 680px;
-        padding: 28px; margin: auto 0;
+        padding: 28px; margin: auto 0; min-width: 0;
       }
+      /* Keep the checkout grid/form inside the panel on narrow screens:
+         without min-width:0 the two-up input rows force the form wider
+         than the panel and the fields run past its right edge. */
+      .co-grid, .co-form, .co-summary { min-width: 0; }
+      .co-form .row2 > div { min-width: 0; }
+      .co-form input { min-width: 0; }
       .panel.wide { max-width: 960px; }
       .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
       .panel-head h2 { font-size: 30px; }
@@ -662,6 +668,9 @@
       .promo-msg.ok { color: var(--ok); font-weight: 500; }
       .promo-msg.bad { color: var(--err); }
       #coDiscountRow { color: var(--ok); }
+      /* .tot-row sets display:flex, which would otherwise override the
+         hidden attribute and show a "−$0" discount row with no promo */
+      #coDiscountRow[hidden] { display: none; }
       .success-box { text-align: center; padding: 24px 0 8px; }
       .success-box .tick {
         width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%;
@@ -702,8 +711,10 @@
       .dash-note { font-size: 14px; color: var(--muted); margin-top: 20px; }
 
       /* Dashboard date picker — three small Day / Month / Year dropdowns
-         sitting on the right of the "Owner dashboard" heading row */
-      .panel-head { flex-wrap: wrap; }
+         sitting on the right of the "Owner dashboard" heading row.
+         The wrap is scoped to the owner panel only, so the checkout
+         heading row (title + close button) never wraps. */
+      #ownerOverlay .panel-head { flex-wrap: wrap; }
       .head-date {
         display: flex; gap: 6px; align-items: flex-end;
         margin-left: auto; padding-top: 2px;
@@ -1875,6 +1886,7 @@
           if (e.target.tagName === 'A') {
             mobileNav.classList.remove('open');
             menuBtn.setAttribute('aria-expanded', 'false');
+            menuBtn.setAttribute('aria-label', 'Open menu');
           }
         });
 
@@ -2279,6 +2291,12 @@
 
         function field(id) { return document.getElementById(id); }
         function markInvalid(el, bad) { el.classList.toggle('invalid', bad); return !bad; }
+
+        /* clear a field's red highlight as soon as the shopper edits it */
+        ['coName', 'coEmail', 'coAddress', 'coCity', 'coZip', 'coCard', 'coExpiry', 'coCvc'].forEach(function (id) {
+          var el = field(id);
+          if (el) el.addEventListener('input', function () { el.classList.remove('invalid'); if (coErr) coErr.textContent = ''; });
+        });
 
         document.getElementById('checkoutForm').addEventListener('submit', function (e) {
           e.preventDefault();
