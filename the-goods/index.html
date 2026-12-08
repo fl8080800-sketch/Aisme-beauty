@@ -87,15 +87,17 @@ section.block{padding-top:56px;padding-bottom:8px}
 .upcoming-band{background:var(--surface2);border-radius:var(--radius);padding:24px;overflow:hidden}
 .badge-up{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.1em;color:var(--brand);font-weight:600}
 .badge-up .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:twinkle 1.6s ease-in-out infinite}
-.slider-row{display:flex;align-items:center;gap:8px;margin-top:16px}
-.slider{display:flex;gap:16px;overflow:hidden;flex:1;min-width:0;scroll-snap-type:x mandatory}
-.slider-arrow{flex:0 0 38px;width:38px;height:38px;min-height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.slider-wrap{position:relative;margin-top:16px}
+.slider{display:flex;gap:16px;overflow:hidden;width:100%;scroll-snap-type:x mandatory}
+.slider-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 10px rgba(28,25,23,.22)}
+.slider-arrow.prev{left:10px}
+.slider-arrow.next{right:10px}
 .slider-arrow:hover{background:var(--brand);color:#fff}
 .slider-dots{display:flex;gap:7px;justify-content:center;margin-top:14px}
 .slider-dots button{width:10px;height:10px;min-height:10px;border-radius:50%;border:1px solid var(--brand);background:transparent;padding:0}
 .slider-dots button.on{background:var(--brand)}
 .slide{flex:0 0 calc((100% - 32px)/3);background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;scroll-snap-align:start}
-.slide img{width:100%;height:170px;object-fit:cover}
+.slide img{width:100%;height:190px;object-fit:cover}
 .slide .s-body{padding:14px}
 .slide h3{font-size:15px}
 .slide p{font-size:13px;color:var(--ink2);margin-top:2px}
@@ -211,11 +213,11 @@ table.orders th,table.orders td{text-align:left;padding:10px 8px;border-bottom:1
 @media (max-width:560px){
   :root{--pad:16px}
   nav.main-nav a.hide-m, nav.main-nav button.hide-m{display:none}
-  .featured{gap:14px;padding:14px}
-  .featured img{width:118px;height:150px}
-  .featured p.desc{font-size:14px}
+  .featured{flex-direction:column;align-items:stretch;gap:14px;padding:14px}
+  .featured img{width:100%;height:210px}
+  .featured p.desc{font-size:14.5px;max-width:none}
   .grid{gap:12px}
-  .card img{height:130px}
+  .card img{height:150px}
   .card-body{padding:12px}
   .card-foot{gap:6px;padding-top:12px}
   .card-foot .price{font-size:15px}
@@ -224,9 +226,15 @@ table.orders th,table.orders td{text-align:left;padding:10px 8px;border-bottom:1
   .stat .v{font-size:19px}
   .trust{gap:12px}
   section.block{padding-top:36px}
+  .upcoming-band{padding:16px}
   .slide{flex-basis:100%}
-  .slide img{height:190px}
-  .slider-arrow{flex-basis:34px;width:34px;height:34px;min-height:34px;font-size:18px}
+  .slide img{height:250px}
+  .slide .s-body{padding:16px}
+  .slide h3{font-size:17px}
+  .slide p{font-size:14px}
+  .slider-arrow{width:38px;height:38px;min-height:38px;font-size:18px}
+  .slider-arrow.prev{left:8px}
+  .slider-arrow.next{right:8px}
 }
 </style>
 </head>
@@ -311,10 +319,10 @@ table.orders th,table.orders td{text-align:left;padding:10px 8px;border-bottom:1
     <div class="upcoming-band">
       <span class="badge-up"><span class="dot"></span>Upcoming</span>
       <h2 style="font-size:22px;margin-top:8px">Coming soon to the shelf</h2>
-      <div class="slider-row">
-        <button class="slider-arrow" id="upPrev" aria-label="Previous upcoming products">‹</button>
+      <div class="slider-wrap">
         <div class="slider" id="upSlider"></div>
-        <button class="slider-arrow" id="upNext" aria-label="Next upcoming products">›</button>
+        <button class="slider-arrow prev" id="upPrev" aria-label="Previous upcoming products">‹</button>
+        <button class="slider-arrow next" id="upNext" aria-label="Next upcoming products">›</button>
       </div>
       <div class="slider-dots" id="upDots" role="group" aria-label="Upcoming product pages"></div>
     </div>
