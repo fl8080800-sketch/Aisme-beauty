@@ -228,8 +228,9 @@
 
       /* Featured product / shade finder */
       .featured { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-      .featured-grid { display: grid; gap: 32px; }
-      @media (min-width: 960px) { .featured-grid { grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: start; } }
+      .featured-grid { display: grid; gap: 24px; }
+      @media (min-width: 960px) { .featured-grid { grid-template-columns: minmax(0, 420px) 1fr; gap: 40px; align-items: start; } }
+      @media (max-width: 959px) { .featured-img { max-width: 520px; } }
       .featured-img { border-radius: 16px; overflow: hidden; }
       .featured-img img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; }
       .price-row { display: flex; align-items: baseline; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
@@ -237,19 +238,19 @@
       .price-note { color: var(--muted); font-size: 14px; }
       .rating { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink-2); }
       .stars { color: var(--star); letter-spacing: 2px; font-size: 15px; }
-      .desc { margin-top: 16px; color: var(--ink-2); max-width: 36em; }
+      .desc { margin-top: 12px; color: var(--ink-2); max-width: 36em; }
 
       .swatch-panel {
-        margin-top: 24px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+        margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
         display: grid; grid-template-columns: 96px 1fr; background: var(--bg);
       }
-      .swatch-color { min-height: 108px; transition: background-color 0.25s ease; }
-      .swatch-info { padding: 16px 20px; }
+      .swatch-color { min-height: 96px; transition: background-color 0.25s ease; }
+      .swatch-info { padding: 14px 18px; }
       .swatch-info .shade-name { font-family: "Marcellus", Georgia, serif; font-size: 21px; }
       .swatch-info .shade-meta { color: var(--ink-2); font-size: 15px; margin-top: 2px; }
       .swatch-info .shade-fit { color: var(--muted); font-size: 14px; margin-top: 6px; }
 
-      .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
+      .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
       .filter-row .lbl { font-size: 15px; color: var(--ink-2); margin-right: 4px; }
       .chip {
         border: 1px solid var(--line); background: transparent; border-radius: 999px;
@@ -258,7 +259,7 @@
       }
       .chip:hover { border-color: var(--ink-2); }
       .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-      .shade-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+      .shade-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
       .shade-dot {
         width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 0;
         border: 2px solid transparent; outline: 1px solid var(--line); outline-offset: 2px;
@@ -269,7 +270,7 @@
       .shade-dot.dim { opacity: 0.28; }
       .shade-count { margin-top: 12px; font-size: 14px; color: var(--muted); }
 
-      details.info { border-top: 1px solid var(--line); margin-top: 28px; }
+      details.info { border-top: 1px solid var(--line); margin-top: 20px; }
       details.info:last-of-type { border-bottom: 1px solid var(--line); }
       details.info summary {
         cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
@@ -282,21 +283,28 @@
       details.info .body ul { margin: 8px 0 0; padding-left: 20px; }
       details.info .body li { margin: 4px 0; }
       details.info .body strong { color: var(--ink); font-weight: 500; }
-      .featured-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .featured-cta { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
       .featured-cta .hint { font-size: 14px; color: var(--muted); }
 
-      /* Product grid */
-      .grid { display: grid; gap: 40px 28px; }
+      /* Product grid — equal-height cards, every row on one baseline */
+      .grid { display: grid; gap: 40px 28px; align-items: stretch; }
       @media (min-width: 700px) { .grid { grid-template-columns: 1fr 1fr; } }
       @media (min-width: 1080px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 28px; } }
-      .product .p-img { border-radius: 14px; overflow: hidden; background: var(--surface); }
+      .product { display: flex; flex-direction: column; height: 100%; }
+      .product .p-img { border-radius: 14px; overflow: hidden; background: var(--surface); flex: none; }
       .product .p-img img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
       .product h3 { font-size: 21px; margin-top: 16px; }
       .product .p-sub { color: var(--ink-2); font-size: 15px; margin-top: 4px; }
+      @media (min-width: 700px) {
+        /* Reserve the tallest title/description in the row so price, dots,
+           ingredients and buttons line up across all four cards */
+        .product h3 { min-height: calc(2 * 1.15em); }
+        .product .p-sub { min-height: 70px; }
+      }
       .product .p-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
       .product .p-price { font-weight: 500; font-variant-numeric: tabular-nums; }
       .product .p-rating { font-size: 14px; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; }
-      .mini-swatches { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+      .mini-swatches { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; min-height: 36px; }
       .mini-dot {
         width: 36px; height: 36px; border-radius: 50%; cursor: pointer; padding: 0;
         border: 2px solid transparent; outline: 1px solid var(--line); outline-offset: 2px;
@@ -304,10 +312,10 @@
       .mini-dot[aria-pressed="true"] { border-color: var(--bg); outline: 2px solid var(--ink); }
       .mini-shade-name { font-size: 14px; color: var(--ink-2); margin-top: 8px; }
       .mini-shade-name strong { color: var(--ink); font-weight: 500; }
-      .product details.info { margin-top: 16px; }
+      .product details.info { margin-top: 16px; margin-bottom: 16px; }
       .product details.info summary { font-size: 15px; padding: 12px 2px; min-height: 44px; }
       .product details.info .body { font-size: 15px; }
-      .product .add-btn { margin-top: 16px; width: 100%; }
+      .product .add-btn { margin-top: auto; width: 100%; }
 
       /* Upcoming products slider */
       .upcoming { background: var(--ink); color: var(--bg); }
@@ -386,20 +394,20 @@
 
       /* Routine bundle */
       .routine-grid { display: grid; gap: 32px; }
-      @media (min-width: 960px) { .routine-grid { grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: start; } }
+      @media (min-width: 960px) { .routine-grid { grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: stretch; } }
       .steps { border-top: 1px solid var(--line); }
       .step { display: grid; grid-template-columns: 44px 1fr auto; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
       .step .num { font-family: "Marcellus", Georgia, serif; font-size: 24px; color: var(--accent-text); }
       .step h3 { font-size: 20px; }
       .step p { color: var(--ink-2); font-size: 15px; margin-top: 2px; }
       .step .s-price { font-variant-numeric: tabular-nums; color: var(--ink-2); }
-      .bundle-box { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+      .bundle-box { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; height: 100%; }
       .bundle-box h3 { font-size: 24px; }
-      .bundle-lines { margin-top: 16px; border-top: 1px solid var(--line); }
+      .bundle-lines { margin-top: 16px; margin-bottom: 20px; border-top: 1px solid var(--line); }
       .bundle-lines .line-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 16px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
       .bundle-lines .line-row.total { color: var(--ink); font-weight: 500; font-size: 18px; }
       .bundle-lines .line-row.save { color: var(--ok); }
-      .bundle-box .btn { width: 100%; margin-top: 20px; }
+      .bundle-box .btn { width: 100%; margin-top: auto; }
       .bundle-box .hint { font-size: 14px; color: var(--muted); margin-top: 12px; text-align: center; }
 
       /* Reviews */
@@ -408,9 +416,9 @@
       .rev-summary .big { font-family: "Marcellus", Georgia, serif; font-size: 44px; }
       .rev-list { display: grid; gap: 36px; }
       @media (min-width: 900px) { .rev-list { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
-      .review { border-top: 2px solid var(--ink); padding-top: 20px; }
+      .review { border-top: 2px solid var(--ink); padding-top: 20px; display: flex; flex-direction: column; }
       .review blockquote { margin: 12px 0 0; font-size: 18px; line-height: 1.5; }
-      .review .who { margin-top: 16px; font-size: 15px; color: var(--ink-2); }
+      .review .who { margin-top: auto; padding-top: 16px; font-size: 15px; color: var(--ink-2); }
       .review .who strong { color: var(--ink); font-weight: 500; }
       .review .tag { font-size: 13px; color: var(--muted); }
 
@@ -766,7 +774,7 @@
       </div>
 
       <!-- Featured product + shade finder -->
-      <section class="featured" id="shades">
+      <section class="featured tight" id="shades">
         <div class="wrap">
           <div class="featured-grid">
             <div class="featured-img" id="featuredImg">
@@ -1026,37 +1034,6 @@
         </div>
       </section>
 
-      <!-- Ingredients -->
-      <section class="ingredients" id="ingredients">
-        <div class="wrap">
-          <div class="sec-head">
-            <h2>What's inside, in plain words</h2>
-            <p>Ingredient lists read like chemistry exams. Ours explain what each ingredient is doing on your skin — and what we deliberately leave out.</p>
-          </div>
-          <div class="ing-grid">
-            <div>
-              <div class="ing-list">
-                <div class="ing-row"><span class="name">Niacinamide 2%</span><span class="what">A form of vitamin B3. Helps skin tone look more even and keeps the barrier calm under makeup.</span></div>
-                <div class="ing-row"><span class="name">Squalane</span><span class="what">A light oil our own skin makes. Stops foundation and concealer from drying down flat or chalky.</span></div>
-                <div class="ing-row"><span class="name">Hyaluronic acid</span><span class="what">Holds water on the skin's surface, so makeup glides on and doesn't cling to dry patches.</span></div>
-                <div class="ing-row"><span class="name">Rosehip oil</span><span class="what">In the lip oil and lipstick — nourishes dry lips and gives colour a smoother laydown.</span></div>
-                <div class="ing-row"><span class="name">Vitamin E</span><span class="what">An antioxidant used across the range to support the skin barrier and keep formulas stable.</span></div>
-              </div>
-            </div>
-            <div class="ing-side">
-              <h3>What we leave out</h3>
-              <p>Short list, kept on purpose. If an ingredient doesn't help the product work or the skin wearing it, it doesn't go in.</p>
-              <ul class="leave-out">
-                <li>No added fragrance or essential oils — the most common cause of makeup irritation</li>
-                <li>No drying alcohols in face products</li>
-                <li>No talc in the Cloud Blush</li>
-                <li>No parabens, and no animal-derived ingredients anywhere in the range</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- Routine bundle -->
       <section id="routine">
         <div class="wrap">
@@ -1094,6 +1071,37 @@
               <button class="btn" type="button" data-add="bundle">Add the set to bag — $74</button>
               <p class="hint">Sets ship free, with a free shade exchange if the match isn't right</p>
             </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ingredients -->
+      <section class="ingredients" id="ingredients">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>What's inside, in plain words</h2>
+            <p>Ingredient lists read like chemistry exams. Ours explain what each ingredient is doing on your skin — and what we deliberately leave out.</p>
+          </div>
+          <div class="ing-grid">
+            <div>
+              <div class="ing-list">
+                <div class="ing-row"><span class="name">Niacinamide 2%</span><span class="what">A form of vitamin B3. Helps skin tone look more even and keeps the barrier calm under makeup.</span></div>
+                <div class="ing-row"><span class="name">Squalane</span><span class="what">A light oil our own skin makes. Stops foundation and concealer from drying down flat or chalky.</span></div>
+                <div class="ing-row"><span class="name">Hyaluronic acid</span><span class="what">Holds water on the skin's surface, so makeup glides on and doesn't cling to dry patches.</span></div>
+                <div class="ing-row"><span class="name">Rosehip oil</span><span class="what">In the lip oil and lipstick — nourishes dry lips and gives colour a smoother laydown.</span></div>
+                <div class="ing-row"><span class="name">Vitamin E</span><span class="what">An antioxidant used across the range to support the skin barrier and keep formulas stable.</span></div>
+              </div>
+            </div>
+            <div class="ing-side">
+              <h3>What we leave out</h3>
+              <p>Short list, kept on purpose. If an ingredient doesn't help the product work or the skin wearing it, it doesn't go in.</p>
+              <ul class="leave-out">
+                <li>No added fragrance or essential oils — the most common cause of makeup irritation</li>
+                <li>No drying alcohols in face products</li>
+                <li>No talc in the Cloud Blush</li>
+                <li>No parabens, and no animal-derived ingredients anywhere in the range</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
